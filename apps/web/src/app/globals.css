@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 214 30% 96%;
+  --surface: 0 0% 100%;
+  --fg: 216 40% 12%;
+  --muted: 215 14% 42%;
+  --border: 214 20% 87%;
+  --navy: 218 62% 13%;
+  --accent: 40 58% 42%;
+  --pos: 152 60% 30%;
+  --neg: 0 68% 42%;
+  --warn: 32 85% 38%;
+}
+.dark {
+  --bg: 219 46% 7%;
+  --surface: 219 36% 11%;
+  --fg: 210 30% 94%;
+  --muted: 215 15% 66%;
+  --border: 217 24% 21%;
+  --navy: 219 52% 9%;
+  --accent: 42 64% 58%;
+  --pos: 152 52% 55%;
+  --neg: 0 72% 66%;
+  --warn: 36 90% 60%;
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { @apply bg-bg text-fg antialiased; font-feature-settings: "tnum" 1, "cv11" 1; }
+h1 { @apply text-xl font-semibold tracking-tight; }
+h2 { @apply text-base font-semibold; }
+:focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg; }
+.num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
