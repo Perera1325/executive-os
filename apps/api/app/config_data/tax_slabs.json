@@ -1,0 +1,19 @@
+{
+  "jurisdiction": "Sri Lanka",
+  "applies_to": "Resident individual (and non-resident Sri Lankan citizen), progressive rates",
+  "year_of_assessment": "2025/2026",
+  "effective_from": "2025-04-01",
+  "personal_relief": 1800000,
+  "slabs": [
+    {"up_to": 1000000, "rate": 0.06},
+    {"up_to": 500000, "rate": 0.18},
+    {"up_to": 500000, "rate": 0.24},
+    {"up_to": 500000, "rate": 0.30},
+    {"up_to": null, "rate": 0.36}
+  ],
+  "ait_on_interest_rate": 0.10,
+  "source": "Inland Revenue (Amendment) Act No. 02 of 2025; IRD notice to taxpayers dated 26 March 2025",
+  "source_url": "https://documents.gov.lk/view/acts/2025/3/02-2025_E.pdf",
+  "last_checked": "2026-12-06",
+  "caveat": "Budget 2027 proposes a higher relief (Rs. 1.95M) and revised slabs from 1 April 2027; these are proposals and are NOT applied here. Estimate only, confirm with IRD or your tax adviser."
+}
