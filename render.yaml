@@ -1,0 +1,22 @@
+databases:
+  - name: eos-db
+    plan: free
+services:
+  - type: web
+    name: eos-api
+    runtime: docker
+    dockerfilePath: apps/api/Dockerfile
+    dockerContext: apps/api
+    envVars:
+      - {key: EOS_ENV, value: production}
+      - {key: EOS_COOKIE_SECURE, value: "true"}
+      - {key: EOS_SECRET_KEY, generateValue: true}
+      - {key: EOS_CORS_ORIGINS, sync: false}
+      - {key: EOS_DATABASE_URL, fromDatabase: {name: eos-db, property: connectionString}}
+  - type: web
+    name: eos-web
+    runtime: docker
+    dockerfilePath: apps/web/Dockerfile
+    dockerContext: apps/web
+    envVars:
+      - {key: INTERNAL_API_URL, sync: false}

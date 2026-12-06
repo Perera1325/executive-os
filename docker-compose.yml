@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: eos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: eos
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eos"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./apps/api
+    environment:
+      EOS_DATABASE_URL: postgresql+psycopg://eos:${POSTGRES_PASSWORD}@db:5432/eos
+      EOS_ENV: ${EOS_ENV:-development}
+      EOS_SECRET_KEY: ${EOS_SECRET_KEY:-}
+      EOS_COOKIE_SECURE: ${EOS_COOKIE_SECURE:-false}
+      EOS_CORS_ORIGINS: ${EOS_CORS_ORIGINS:-http://localhost:3000}
+      EOS_UPLOAD_DIR: /app/storage
+    volumes: [uploads:/app/storage]
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    build: ./apps/web
+    ports: ["3000:3000"]
+    depends_on: [api]
+volumes:
+  dbdata:
+  uploads:
