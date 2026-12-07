@@ -12,7 +12,7 @@ from ..db import get_db
 from ..deps import audit, require
 from ..models import Company, Employee, FdRate, Invoice, MarketQuote, User
 from ..schemas import Amount, In
-from ..services import finance, market, wealth
+from ..services import finance, market, rates, wealth
 from ..services.dashboard import local_now
 
 router = APIRouter()
@@ -22,13 +22,13 @@ STALE_DAYS = 30
 # ---------- Wealth ----------
 @router.get("/wealth/summary", tags=["wealth"])
 def wealth_summary(user: User = Depends(require("wealth", "r")), db: Session = Depends(get_db)):
-    return wealth.wealth_summary(db, user.org_id)
+    return wealth.wealth_summary(db, user.org_id, rates.lkr_map())
 
 
 @router.get("/wealth/report", tags=["wealth"])
 def wealth_report(user: User = Depends(require("wealth", "r")), db: Session = Depends(get_db)):
     """Point-in-time report built from manual entries."""
-    return {"as_of": local_now().isoformat(), "summary": wealth.wealth_summary(db, user.org_id),
+    return {"as_of": local_now().isoformat(), "summary": wealth.wealth_summary(db, user.org_id, rates.lkr_map()),
             "fixed_deposits": wealth.fd_positions(db, user.org_id),
             "shares": wealth.stock_positions(db, user.org_id),
             "unit_trusts": wealth.unit_trust_positions(db, user.org_id),
@@ -88,6 +88,12 @@ def fd_maturities(days: int = Query(90, ge=1, le=3650), user: User = Depends(req
 
 
 # ---------- Markets ----------
+@router.get("/markets/reference", tags=["markets"])
+def markets_reference(user: User = Depends(require("markets", "r"))):
+    """Reference USD/LKR (and other) rates and gold price, each with source, mode and timestamp."""
+    return rates.reference()
+
+
 @router.get("/markets/status", tags=["markets"])
 def markets_status(user: User = Depends(require("markets", "r"))):
     return market.provider_statuses()

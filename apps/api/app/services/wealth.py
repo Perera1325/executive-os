@@ -73,22 +73,37 @@ def upcoming_maturities(db: Session, org_id: str, days: int = 90, today: date | 
     return [p for p in fd_positions(db, org_id, today) if 0 <= p["days_to_maturity"] <= days]
 
 
-def wealth_summary(db: Session, org_id: str) -> dict:
-    """LKR net worth. Foreign-currency items are listed separately: no FX rates are assumed."""
+def wealth_summary(db: Session, org_id: str, fx: dict[str, float] | None = None) -> dict:
+    """LKR net worth.
+
+    Without `fx`, foreign-currency items are listed separately and excluded from the totals (no rate assumed).
+    With `fx` (LKR per 1 unit of each currency, from services.rates), they are converted at that rate and the
+    exposure to each currency is reported.
+    """
     cats: dict[str, float] = {}
     foreign: dict[str, float] = {}
     notes: list[str] = []
+    fx = fx or {}
+    fx_assets: dict[str, float] = {}
+    fx_liabs: dict[str, float] = {}
+
+    def add_foreign(cur: str, amount: float, category: str) -> None:
+        if cur in fx:
+            fx_assets[cur] = fx_assets.get(cur, 0) + amount
+            cats[category] = cats.get(category, 0) + amount * fx[cur]
+        else:
+            foreign[cur] = foreign.get(cur, 0) + amount
 
     for a in db.scalars(select(Asset).where(Asset.org_id == org_id)):
         if a.currency == "LKR":
             cats[a.category] = cats.get(a.category, 0) + float(a.value)
         else:
-            foreign[a.currency] = foreign.get(a.currency, 0) + float(a.value)
+            add_foreign(a.currency, float(a.value), a.category)
     for fd in fd_positions(db, org_id):
         if fd["currency"] == "LKR":
             cats["fixed_deposits"] = cats.get("fixed_deposits", 0) + fd["principal"]
         else:
-            foreign[fd["currency"]] = foreign.get(fd["currency"], 0) + fd["principal"]
+            add_foreign(fd["currency"], fd["principal"], "fixed_deposits")
     stocks = stock_positions(db, org_id)
     if stocks:
         cats["shares"] = sum(s["value"] for s in stocks)
@@ -105,10 +120,22 @@ def wealth_summary(db: Session, org_id: str) -> dict:
     for liab in db.scalars(select(Liability).where(Liability.org_id == org_id)):
         if liab.currency == "LKR":
             liabilities_lkr += float(liab.balance)
+        elif liab.currency in fx:
+            fx_liabs[liab.currency] = fx_liabs.get(liab.currency, 0) + float(liab.balance)
+            liabilities_lkr += float(liab.balance) * fx[liab.currency]
         else:
             foreign[f"liability_{liab.currency}"] = foreign.get(f"liability_{liab.currency}", 0) + float(liab.balance)
     if foreign:
-        notes.append("Foreign-currency items are excluded from the LKR totals (no exchange rates assumed).")
+        notes.append("Foreign-currency items without an exchange rate are excluded from the LKR totals.")
+    exposure = []
+    for cur in sorted(set(fx_assets) | set(fx_liabs)):
+        net = fx_assets.get(cur, 0) - fx_liabs.get(cur, 0)
+        exposure.append({"currency": cur, "assets": round(fx_assets.get(cur, 0), 2),
+                         "liabilities": round(fx_liabs.get(cur, 0), 2), "net": round(net, 2),
+                         "lkr_rate": fx[cur], "net_lkr": round(net * fx[cur], 2),
+                         "net_worth_change_if_lkr_weakens_1pct": round(net * fx[cur] * 0.01, 2)})
+    if exposure:
+        notes.append("Foreign-currency items are converted at a daily reference rate, not a bank rate.")
 
     total_assets = sum(cats.values())
     allocation = [{"category": k, "value": round(v, 2), "pct": round(v / total_assets * 100, 1) if total_assets else 0}
@@ -116,6 +143,7 @@ def wealth_summary(db: Session, org_id: str) -> dict:
     return {"currency": "LKR", "total_assets": round(total_assets, 2), "total_liabilities": round(liabilities_lkr, 2),
             "net_worth": round(total_assets - liabilities_lkr, 2), "allocation": allocation,
             "foreign_currency_excluded": {k: round(v, 2) for k, v in foreign.items()},
+            "fx_exposure": exposure,
             "notes": notes, "basis": "Manual entries; not verified against bank or broker records."}
 
 

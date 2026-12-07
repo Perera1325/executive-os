@@ -164,3 +164,13 @@ test("document upload rejects a disguised file and accepts a PDF", async ({ page
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByText("lease.pdf")).toBeVisible();
 });
+
+test("dashboard shows exchange-rate and gold card, and says CSE prices are not live", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/dashboard");
+  const card = page.getByTestId("reference-rates");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("Exchange rates (LKR)");
+  await expect(card).toContainText("Gold");
+  await expect(page.getByTestId("stocks-not-live")).toContainText("authorised CSE data licence");
+});

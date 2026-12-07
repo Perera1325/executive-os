@@ -4,7 +4,7 @@ import tempfile
 
 TEST_DB = os.environ.get("EOS_TEST_DATABASE_URL", "postgresql+psycopg://eos:eos_dev_only@localhost:5432/eos_test")
 os.environ.update({"EOS_DATABASE_URL": TEST_DB, "EOS_ENV": "test", "EOS_UPLOAD_DIR": tempfile.mkdtemp(prefix="eos-up-"),
-                   "EOS_NEWS_FEEDS": ""})
+                   "EOS_NEWS_FEEDS": "", "EOS_LIVE_RATES": "false"})
 
 import pyotp  # noqa: E402
 import pytest  # noqa: E402

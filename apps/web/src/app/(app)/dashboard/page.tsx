@@ -5,6 +5,7 @@ import * as React from "react";
 import { useAuth } from "@/components/auth";
 import { Badge, Button, Card, CardBody, CardHeader, DataMode, EmptyState, ErrorState, LoadingRows, PageHeader, Stat } from "@/components/ui";
 import { api, errMsg } from "@/lib/api";
+import { ReferenceRates } from "@/components/reference-rates";
 import { ALL_WIDGETS } from "@/lib/shared";
 import { fmtDate, fmtDateTime, fmtTime, money, pct, titleCase } from "@/lib/format";
 
@@ -91,6 +92,7 @@ const W: Record<string, (d: D) => React.ReactNode> = {
         ))}
       </CardBody></Card>
   ),
+  rates: () => <ReferenceRates key="rates" />,
   tax: (d) => d.tax && (
     <Card key="tax"><CardHeader title="Tax deadlines" hint="Next 60 days" action={<Link className="text-xs text-accent" href="/tax">Open</Link>} />
       <CardBody>{d.tax.length === 0 ? <p className="text-sm text-muted">No deadlines recorded in the next 60 days.</p> : d.tax.map((t: D) => (

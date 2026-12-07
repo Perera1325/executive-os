@@ -48,8 +48,21 @@ function Summary() {
             <Stat label="Total liabilities" value={money(s.total_liabilities, "LKR", 0)} />
           </div>
           {s.notes.map((n: string) => <Notice key={n} tone="neutral">{n}</Notice>)}
+          {s.fx_exposure?.length > 0 && (
+            <div data-testid="fx-exposure">
+              <div className="mb-1 text-xs font-medium text-muted">Foreign-currency exposure (converted at a daily reference rate)</div>
+              <table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th className="py-1">Currency</th><th className="text-right">Net amount</th><th className="text-right">LKR rate</th><th className="text-right">Value in LKR</th><th className="text-right">If LKR weakens 1%</th></tr></thead><tbody>
+                {s.fx_exposure.map((e: any) => (
+                  <tr key={e.currency} className="border-t border-border"><td className="py-1 font-medium">{e.currency}</td>
+                    <td className="num text-right">{e.net.toLocaleString()}</td><td className="num text-right">{e.lkr_rate.toLocaleString("en-LK")}</td>
+                    <td className="num text-right">{money(e.net_lkr, "LKR", 0)}</td>
+                    <td className={`num text-right ${e.net_worth_change_if_lkr_weakens_1pct >= 0 ? "text-pos" : "text-neg"}`}>{e.net_worth_change_if_lkr_weakens_1pct >= 0 ? "+" : ""}{money(e.net_worth_change_if_lkr_weakens_1pct, "LKR", 0)}</td></tr>
+                ))}
+              </tbody></table>
+            </div>
+          )}
           {Object.keys(s.foreign_currency_excluded).length > 0 && (
-            <Notice>Excluded from LKR totals (no exchange rates assumed): {Object.entries(s.foreign_currency_excluded).map(([k, v]) => `${k.replace("liability_", "liability ")} ${Number(v).toLocaleString()}`).join(", ")}</Notice>
+            <Notice>Excluded from LKR totals (no exchange rate available): {Object.entries(s.foreign_currency_excluded).map(([k, v]) => `${k.replace("liability_", "liability ")} ${Number(v).toLocaleString()}`).join(", ")}</Notice>
           )}
           <p className="text-xs text-muted">{s.basis}</p>
         </CardBody>

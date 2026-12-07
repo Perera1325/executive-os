@@ -6,7 +6,7 @@ Sri Lanka's AI-powered digital private secretary, executive management and finan
 ## Status (honest summary)
 Implemented and tested: auth (argon2, sessions, TOTP MFA, lockout), multi-tenant isolation, role-based access (owner, secretary, accountant, admin), company-level access, audit log, all ten modules below. See [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for test results and [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for what is **not** yet integrated.
 
-**No live market, FD-rate, FX or booking data is bundled.** Market quotes and FD rates are entered manually by your organisation and are labelled with source, mode (manual/delayed/historical/simulated) and date. Meetings and bookings are only *prepared*; nothing is claimed as booked without a provider confirmation.
+**Data honesty.** Exchange rates (ExchangeRate-API, updated daily) and gold (international spot XAU/USD from gold-api.com, converted to LKR) are fetched from public sources and labelled *reference*; they are not bank or jeweller prices. **Share prices/ASPI are not live**: a CSE data licence or licensed vendor is needed, so those and FD rates are entered manually and labelled with source, mode (manual/delayed/historical/simulated) and date. Foreign-currency assets are converted to LKR at the reference rate, with exposure shown. Meetings and bookings are only *prepared*; nothing is claimed as booked without a provider confirmation.
 
 | Module | What it does |
 |---|---|

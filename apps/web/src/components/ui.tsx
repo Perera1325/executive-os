@@ -86,7 +86,7 @@ export const Badge = ({ tone, className, ...p }: React.HTMLAttributes<HTMLSpanEl
 /** Every market/FD figure carries the label of how it was obtained. Never hide this. */
 export function DataMode({ mode }: { mode: string | null | undefined }) {
   if (!mode) return null;
-  const tone = mode === "simulated" ? "warn" : mode === "manual" ? "neutral" : mode === "delayed" ? "accent" : "neutral";
+  const tone = mode === "simulated" ? "warn" : mode === "manual" ? "neutral" : mode === "delayed" || mode === "reference" ? "accent" : "neutral";
   return <Badge tone={tone}>{mode}</Badge>;
 }
 

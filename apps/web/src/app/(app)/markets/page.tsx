@@ -3,6 +3,7 @@ import * as React from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "@/components/auth";
 import { quoteFields } from "@/components/fields";
+import { ReferenceRates } from "@/components/reference-rates";
 import { ResourcePage, type FieldDef } from "@/components/resource-page";
 import { Badge, Card, CardBody, CardHeader, DataMode, EmptyState, ErrorState, Input, LoadingRows, Notice, PageHeader, Tabs } from "@/components/ui";
 import { api, errMsg } from "@/lib/api";
@@ -81,7 +82,7 @@ export default function Markets() {
     <>
       <PageHeader title="CSE Market Centre" description="ASPI, S&P SL20, movers, watchlists, holdings and P&L. No live CSE feed is connected: figures are entered by you and clearly labelled." />
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "snapshot", label: "Market summary" }, { id: "data", label: "Enter data" }, { id: "watchlist", label: "Watchlist" }, ...(can("wealth") ? [{ id: "holdings" as const, label: "Holdings" }, { id: "portfolio" as const, label: "Portfolio P&L" }] : []), { id: "history", label: "Charts" }]} />
-      {tab === "snapshot" && <Snapshot />}
+      {tab === "snapshot" && <div className="space-y-4"><div className="grid"><ReferenceRates /></div><Snapshot /></div>}
       {tab === "data" && <ResourcePage title="Market data entries" path="/market-quotes" fields={quoteFields()} canWrite={can("markets", "w")} itemLabel="quote"
         notice={<Notice>Company announcements and dividend information are not fetched automatically (no authorised feed). Record what you read from the CSE in Notes or the Document Vault.</Notice>} />}
       {tab === "watchlist" && <ResourcePage title="Watchlist" path="/watchlist" fields={watch} canWrite={can("markets", "w")} itemLabel="symbol" searchable={false} />}

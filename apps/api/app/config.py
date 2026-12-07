@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     upload_dir: str = "./storage"
     max_upload_mb: int = 20
     allow_registration: bool = True
+    live_rates: bool = True  # fetch reference FX and gold prices from public sources
     register_limit_per_hour: int = 5  # per IP; raise only for automated tests
     # Optional integrations. Nothing is simulated when these are unset.
     anthropic_api_key: str | None = None

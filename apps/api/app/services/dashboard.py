@@ -15,7 +15,7 @@ from ..models import (
     TaxDeadline,
     User,
 )
-from . import market, wealth
+from . import market, rates, wealth
 
 DEFAULT_WIDGETS = ["schedule", "reminders", "wealth", "maturities", "markets", "tax", "approvals", "activity", "briefing"]
 
@@ -48,7 +48,7 @@ def build_dashboard(db: Session, user: User) -> dict:
         out["reminders"] = [{"id": t.id, "title": t.title, "due_at": t.due_at, "priority": t.priority} for t in tasks[:15]]
 
     if can(user.role, "wealth", "r"):
-        out["wealth"] = wealth.wealth_summary(db, org)
+        out["wealth"] = wealth.wealth_summary(db, org, rates.lkr_map())
         out["maturities"] = wealth.upcoming_maturities(db, org, 90)
         out["asset_reminders"] = wealth.expiring(db, org, 60)
 
