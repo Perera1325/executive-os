@@ -15,3 +15,6 @@ Put it behind HTTPS (Caddy/nginx/cloud LB). The web container is the only public
 4. Verify `/readyz` and log in before announcing the URL.
 
 Run migrations: `alembic upgrade head` (the API image does this on start).
+
+## Free tier notes (Render)
+Free web services sleep after ~15 min idle (first request takes ~1 min). The free Postgres database expires after 30 days. Free services have no persistent disk, so uploaded documents are lost on restart; use paid disk or object storage for real use.

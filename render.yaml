@@ -5,6 +5,7 @@ services:
   - type: web
     name: eos-api
     runtime: docker
+    plan: free
     dockerfilePath: apps/api/Dockerfile
     dockerContext: apps/api
     envVars:
@@ -16,6 +17,7 @@ services:
   - type: web
     name: eos-web
     runtime: docker
+    plan: free
     dockerfilePath: apps/web/Dockerfile
     dockerContext: apps/web
     envVars:
