@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_SECRET = "dev-only-change-me-dev-only-change-me"
@@ -10,6 +11,16 @@ class Settings(BaseSettings):
 
     env: str = "development"  # development | test | production
     database_url: str = "postgresql+psycopg://eos:eos_dev_only@localhost:5432/eos"
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_db_url(cls, v: str) -> str:
+        # Managed hosts (Render, Heroku) hand out postgres:// or postgresql://;
+        # this app uses the psycopg 3 driver.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
     secret_key: str = DEV_SECRET  # derives the key that encrypts MFA secrets at rest
     cookie_secure: bool = False  # must be True in production (HTTPS only)
     cors_origins: str = "http://localhost:3000"
